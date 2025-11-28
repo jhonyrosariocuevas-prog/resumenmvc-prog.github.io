@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modelo MVC</title>
+    <style>
+    body {
+        font-family: "Inter", Arial, sans-serif;
+        background: #eef2f7;
+        margin: 0;
+        padding: 40px 20px;
+        color: #2c2c2c;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 2.3rem;
+        color: #0d6efd;
+        margin-bottom: 25px;
+        letter-spacing: 1px;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+        margin-top: 35px;
+        padding-bottom: 5px;
+        border-bottom: 2px solid #0d6efd;
+        width: fit-content;
+    }
+ 
+    p {
+        font-size: 1.15rem;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    ul {
+        margin-left: 20px;
+        padding-left: 5px;
+        line-height: 1.7;
+    }
+
+    li strong {
+        color: #0d6efd;
+        font-weight: 600;
+    }
+
+    pre {
+        background: #0d1117;
+        color: #e6edf3;
+        padding: 18px;
+        border-radius: 10px;
+        overflow-x: auto;
+        margin-top: 15px;
+        border: 1px solid #30363d;
+        font-size: 1rem;
+        line-height: 1.5;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+</style>
+</head>
+<body>
+    <h1>Modelo Vista Controlador (MVC)</h1>
+
+    <h2>¿Qué es MVC?</h2>
+    <p>El Modelo Vista Controlador (MVC) es un patrón de arquitectura de software que separa una aplicación en tres componentes principales: el Modelo, la Vista y el Controlador. Esta separación facilita la gestión del código, mejora la escalabilidad y permite un desarrollo más organizado.</p>
+
+    <h2>Componentes de MVC</h2>
+    <ul>
+        <li><strong>Modelo:</strong> Representa la lógica de datos y las reglas de negocio de la aplicación. Se encarga de gestionar el acceso a los datos, ya sea desde una base de datos, un servicio web u otra fuente.</li>
+        <li><strong>Vista:</strong> Es la interfaz de usuario que presenta los datos al usuario. La vista se encarga de mostrar la información proporcionada por el modelo y de capturar las interacciones del usuario.</li>
+        <li><strong>Controlador:</strong> Actúa como intermediario entre el modelo y la vista. Recibe las entradas del usuario desde la vista, procesa esas entradas (posiblemente interactuando con el modelo) y actualiza la vista en consecuencia.</li>
+    </ul>
+
+    <h2>Flujo de trabajo en MVC</h2>
+    <p>El flujo típico en una aplicación MVC es el siguiente:</p>
+    <ol>
+        <li>El usuario interactúa con la vista (por ejemplo, haciendo clic en un botón).</li>
+        <li>La vista envía la entrada del usuario al controlador.</li>
+        <li>El controlador procesa la entrada, posiblemente interactuando con el modelo para obtener o actualizar datos.</li>
+        <li>El modelo realiza las operaciones necesarias y devuelve los datos al controlador.</li>
+        <li>El controlador actualiza la vista con los nuevos datos proporcionados por el modelo.</li>
+    </ol>
+
+    <h2>Ventajas del patrón MVC</h2>
+    <ul>
+        <li><strong>Separación de responsabilidades:</strong> Cada componente tiene una función clara, lo que facilita el mantenimiento y la evolución del código.</li>
+        <li><strong>Reutilización de código:</strong> Los modelos pueden ser reutilizados en diferentes vistas o aplicaciones.</li>
+        <li><strong>Facilita el trabajo en equipo:</strong> Los desarrolladores pueden trabajar simultáneamente en diferentes componentes sin interferir entre sí.</li>
+        <li><strong>Mejora la escalabilidad:</strong> La arquitectura modular permite agregar nuevas funcionalidades sin afectar significativamente el sistema existente.</li>
+    </ul>
+
+    <h2>Ejemplo 1: Sistema de Tareas (To-Do List)</h2>
+    <p>Este ejemplo muestra una aplicación simple de lista de tareas implementada con el patrón MVC en JavaScript puro.</p>
+    
+    <pre>
+// MODELO - Maneja los datos de las tareas
+class TaskModel {
+    constructor() {
+        this.tasks = [];
+    }
+    
+    addTask(taskText) {
+        const newTask = {
+            id: Date.now(),
+            text: taskText,
+            completed: false
+        };
+        this.tasks.push(newTask);
+        return newTask;
+    }
+    
+    deleteTask(id) {
+        this.tasks = this.tasks.filter(task => task.id !== id);
+    }
+    
+    toggleTask(id) {
+        const task = this.tasks.find(task => task.id === id);
+        if (task) {
+            task.completed = !task.completed;
+        }
+    }
+    
+    getTasks() {
+        return this.tasks;
+    }
+}
+
+// VISTA - Maneja la interfaz de usuario
+class TaskView {
+    constructor() {
+        this.app = document.getElementById('task-app');
+        this.input = this.createElement('input', 'task-input');
+        this.input.type = 'text';
+        this.input.placeholder = 'Escribe una nueva tarea...';
+        
+        this.addBtn = this.createElement('button', 'add-btn');
+        this.addBtn.textContent = 'Agregar';
+        
+        this.taskList = this.createElement('ul', 'task-list');
+        
+        this.app.append(this.input, this.addBtn, this.taskList);
+    }
+    
+    createElement(tag, className) {
+        const element = document.createElement(tag);
+        if (className) element.classList.add(className);
+        return element;
+    }
+    
+    displayTasks(tasks) {
+        // Limpiar la lista
+        while (this.taskList.firstChild) {
+            this.taskList.removeChild(this.taskList.firstChild);
+        }
+        
+        // Agregar cada tarea
+        tasks.forEach(task => {
+            const li = this.createElement('li');
+            li.innerHTML = `
+                <span class="${task.completed ? 'completed' : ''}">
+                    ${task.text}
+                </span>
+                <button class="delete-btn" data-id="${task.id}">Eliminar</button>
+            `;
+            this.taskList.appendChild(li);
+        });
+    }
+    
+    clearInput() {
+        this.input.value = '';
+    }
+    
+    getInputValue() {
+        return this.input.value;
+    }
+}
+
+// CONTROLADOR - Conecta el Modelo y la Vista
+class TaskController {
+    constructor(model, view) {
+        this.model = model;
+        this.view = view;
+        
+        // Vincular eventos
+        this.view.addBtn.addEventListener('click', () => this.handleAddTask());
+        this.view.input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.handleAddTask();
+        });
+        this.view.taskList.addEventListener('click', (e) => {
+            if (e.target.classList.contains('delete-btn')) {
+                this.handleDeleteTask(e.target.dataset.id);
+            }
+        });
+        
+        // Mostrar tareas iniciales
+        this.updateView();
+    }
+    
+    handleAddTask() {
+        const taskText = this.view.getInputValue().trim();
+        if (taskText) {
+            this.model.addTask(taskText);
+            this.view.clearInput();
+            this.updateView();
+        }
+    }
+    
+    handleDeleteTask(id) {
+        this.model.deleteTask(Number(id));
+        this.updateView();
+    }
+    
+    updateView() {
+        const tasks = this.model.getTasks();
+        this.view.displayTasks(tasks);
+    }
+}
+
+// Inicializar la aplicación
+const app = new TaskController(new TaskModel(), new TaskView());
+    </pre>
+
+    <h2>Ejemplo 2: Sistema de Usuarios (CRUD Básico)</h2>
+    <p>Este ejemplo muestra operaciones CRUD (Crear, Leer, Actualizar, Eliminar) en un sistema de gestión de usuarios.</p>
+    
+    <pre>
+// MODELO - Gestión de usuarios
+class UserModel {
+    constructor() {
+        this.users = [
+            { id: 1, name: 'Juan Pérez', email: 'juan@email.com' },
+            { id: 2, name: 'María García', email: 'maria@email.com' }
+        ];
+        this.nextId = 3;
+    }
+    
+    getUsers() {
+        return [...this.users];
+    }
+    
+    getUserById(id) {
+        return this.users.find(user => user.id === id);
+    }
+    
+    addUser(name, email) {
+        const newUser = {
+            id: this.nextId++,
+            name: name,
+            email: email
+        };
+        this.users.push(newUser);
+        return newUser;
+    }
+    
+    updateUser(id, name, email) {
+        const user = this.getUserById(id);
+        if (user) {
+            user.name = name;
+            user.email = email;
+            return true;
+        }
+        return false;
+    }
+    
+    deleteUser(id) {
+        const index = this.users.findIndex(user => user.id === id);
+        if (index !== -1) {
+            this.users.splice(index, 1);
+            return true;
+        }
+        return false;
+    }
+}
+
+// VISTA - Interfaz de usuarios
+class UserView {
+    constructor() {
+        this.userTable = document.getElementById('user-table');
+        this.nameInput = document.getElementById('name-input');
+        this.emailInput = document.getElementById('email-input');
+        this.addBtn = document.getElementById('add-user-btn');
+    }
+    
+    displayUsers(users) {
+        this.userTable.innerHTML = `
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Acciones</th>
+            </tr>
+        `;
+        
+        users.forEach(user => {
+            const row = this.userTable.insertRow();
+            row.innerHTML = `
+                <td>${user.id}</td>
+                <td>${user.name}</td>
+                <td>${user.email}</td>
+                <td>
+                    <button class="edit-btn" data-id="${user.id}">Editar</button>
+                    <button class="delete-btn" data-id="${user.id}">Eliminar</button>
+                </td>
+            `;
+        });
+    }
+    
+    getInputValues() {
+        return {
+            name: this.nameInput.value.trim(),
+            email: this.emailInput.value.trim()
+        };
+    }
+    
+    clearInputs() {
+        this.nameInput.value = '';
+        this.emailInput.value = '';
+    }
+    
+    showMessage(message) {
+        alert(message);
+    }
+}
+
+// CONTROLADOR - Lógica de control
+class UserController {
+    constructor(model, view) {
+        this.model = model;
+        this.view = view;
+        
+        this.view.addBtn.addEventListener('click', () => this.addUser());
+        this.view.userTable.addEventListener('click', (e) => {
+            if (e.target.classList.contains('delete-btn')) {
+                this.deleteUser(Number(e.target.dataset.id));
+            }
+        });
+        
+        this.updateView();
+    }
+    
+    addUser() {
+        const { name, email } = this.view.getInputValues();
+        
+        if (name && email) {
+            this.model.addUser(name, email);
+            this.view.clearInputs();
+            this.updateView();
+            this.view.showMessage('Usuario agregado exitosamente');
+        } else {
+            this.view.showMessage('Por favor, completa todos los campos');
+        }
+    }
+    
+    deleteUser(id) {
+        if (confirm('¿Estás seguro de eliminar este usuario?')) {
+            this.model.deleteUser(id);
+            this.updateView();
+        }
+    }
+    
+    updateView() {
+        const users = this.model.getUsers();
+        this.view.displayUsers(users);
+    }
+}
+
+// Inicializar
+const userApp = new UserController(new UserModel(), new UserView());
+    </pre>
+
+    <h2>Ejemplo 3: Calculadora Simple</h2>
+    <p>Un ejemplo más sencillo que muestra cómo MVC puede aplicarse incluso en aplicaciones pequeñas.</p>
+    
+    <pre>
+// MODELO - Lógica de cálculo
+class CalculatorModel {
+    add(a, b) {
+        return a + b;
+    }
+    
+    subtract(a, b) {
+        return a - b;
+    }
+    
+    multiply(a, b) {
+        return a * b;
+    }
+    
+    divide(a, b) {
+        if (b === 0) {
+            throw new Error('No se puede dividir por cero');
+        }
+        return a / b;
+    }
+}
+
+// VISTA - Interfaz de calculadora
+class CalculatorView {
+    constructor() {
+        this.num1Input = document.getElementById('num1');
+        this.num2Input = document.getElementById('num2');
+        this.resultDisplay = document.getElementById('result');
+        this.addBtn = document.getElementById('add');
+        this.subtractBtn = document.getElementById('subtract');
+        this.multiplyBtn = document.getElementById('multiply');
+        this.divideBtn = document.getElementById('divide');
+    }
+    
+    getNumbers() {
+        return {
+            num1: parseFloat(this.num1Input.value) || 0,
+            num2: parseFloat(this.num2Input.value) || 0
+        };
+    }
+    
+    displayResult(result) {
+        this.resultDisplay.textContent = `Resultado: ${result}`;
+    }
+    
+    displayError(error) {
+        this.resultDisplay.textContent = `Error: ${error}`;
+        this.resultDisplay.style.color = 'red';
+    }
+    
+    resetErrorStyle() {
+        this.resultDisplay.style.color = 'black';
+    }
+}
+
+// CONTROLADOR - Manejo de operaciones
+class CalculatorController {
+    constructor(model, view) {
+        this.model = model;
+        this.view = view;
+        
+        this.view.addBtn.addEventListener('click', () => this.calculate('add'));
+        this.view.subtractBtn.addEventListener('click', () => this.calculate('subtract'));
+        this.view.multiplyBtn.addEventListener('click', () => this.calculate('multiply'));
+        this.view.divideBtn.addEventListener('click', () => this.calculate('divide'));
+    }
+    
+    calculate(operation) {
+        this.view.resetErrorStyle();
+        const { num1, num2 } = this.view.getNumbers();
+        
+        try {
+            let result;
+            switch (operation) {
+                case 'add':
+                    result = this.model.add(num1, num2);
+                    break;
+                case 'subtract':
+                    result = this.model.subtract(num1, num2);
+                    break;
+                case 'multiply':
+                    result = this.model.multiply(num1, num2);
+                    break;
+                case 'divide':
+                    result = this.model.divide(num1, num2);
+                    break;
+            }
+            this.view.displayResult(result);
+        } catch (error) {
+            this.view.displayError(error.message);
+        }
+    }
+}
+
+// Inicializar
+const calculator = new CalculatorController(
+    new CalculatorModel(), 
+    new CalculatorView()
+);
+    </pre>
+
+    <h2>Resumen de los Ejemplos</h2>
+    <p>Cada ejemplo demuestra diferentes aspectos del patrón MVC:</p>
+    <ul>
+        <li><strong>Ejemplo 1 (To-Do List):</strong> Muestra la gestión de estado y la manipulación del DOM</li>
+        <li><strong>Ejemplo 2 (CRUD Usuarios):</strong> Ilustra operaciones completas de datos y validación</li>
+        <li><strong>Ejemplo 3 (Calculadora):</strong> Demuestra cómo MVC funciona en aplicaciones simples con lógica clara</li>
+    </ul>
+    <p>En todos los casos, el patrón MVC permite que el código sea más mantenible, testeable y escalable.</p>
+
+
+</body>
+</html>
